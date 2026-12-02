@@ -571,28 +571,10 @@ static bool hasError(int errorCode)
             (errorCode != MAILIMAP_NO_ERROR_NON_AUTHENTICATED));
 }
 
-#ifdef _MSC_VER
-static bool isOnmail(String * hostName) {
-    if (!hostName) {
-        return false;
-    }
-    String * onmailKeyWord = String::uniquedStringWithUTF8Characters(".onmail.com");
-    if (!onmailKeyWord) {
-        return false;
-    }
-    return hostName->hasSuffix(onmailKeyWord);
-}
-#endif
-
 bool IMAPSession::checkCertificate()
 {
     if (!isCheckCertificateEnabled())
         return true;
-#ifdef _MSC_VER
-    if (isOnmail(hostname())) {
-        return true;
-    }
-#endif
     return mailcore::checkCertificate(mImap->imap_stream, hostname());
 }
 
@@ -702,6 +684,11 @@ void IMAPSession::connect(ErrorCode * pError)
         if (hasError(r)) {
             MCLog("no TLS %i", r);
             * pError = ErrorTLSNotAvailable;
+            goto close;
+        }
+        // INFR-2276: validate the upgraded connection before authentication.
+        if (!checkCertificate()) {
+            * pError = ErrorCertificate;
             goto close;
         }
         break;
