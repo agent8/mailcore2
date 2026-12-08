@@ -198,6 +198,10 @@ err:
         if (params == NULL) {
             goto free_certs;
         }
+        // The peer certificate chain must be suitable for a TLS server.
+        if (X509_VERIFY_PARAM_set_purpose(params, X509_PURPOSE_SSL_SERVER) != 1) {
+            goto free_certs;
+        }
         ASN1_OCTET_STRING * ip = a2i_IPADDRESS(expectedHost);
         int identitySet;
         if (ip != NULL) {
