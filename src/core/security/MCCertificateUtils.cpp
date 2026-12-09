@@ -15,6 +15,7 @@
 #include <openssl/bio.h>
 #include <openssl/x509.h>
 #include <openssl/x509_vfy.h>
+#include <openssl/x509v3.h>
 #include <openssl/pem.h>
 #include <openssl/err.h>
 #endif
@@ -187,6 +188,39 @@ err:
         goto free_certs;
     }
     
+    // INFR-2276: validate the configured server identity as well as its chain.
+    {
+        if (hostname == NULL || hostname->length() == 0) {
+            goto free_certs;
+        }
+        const char * expectedHost = hostname->UTF8Characters();
+        X509_VERIFY_PARAM * params = X509_STORE_CTX_get0_param(storectx);
+        if (params == NULL) {
+            goto free_certs;
+        }
+        // The peer certificate chain must be suitable for a TLS server.
+        if (X509_VERIFY_PARAM_set_purpose(params, X509_PURPOSE_SSL_SERVER) != 1) {
+            goto free_certs;
+        }
+        ASN1_OCTET_STRING * ip = a2i_IPADDRESS(expectedHost);
+        int identitySet;
+        if (ip != NULL) {
+#if OPENSSL_VERSION_NUMBER < 0x10100000L
+            const unsigned char * ipBytes = ASN1_STRING_data(ip);
+#else
+            const unsigned char * ipBytes = ASN1_STRING_get0_data(ip);
+#endif
+            identitySet = X509_VERIFY_PARAM_set1_ip(params, ipBytes, ASN1_STRING_length(ip));
+            ASN1_OCTET_STRING_free(ip);
+        }
+        else {
+            X509_VERIFY_PARAM_set_hostflags(params, X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS);
+            identitySet = X509_VERIFY_PARAM_set1_host(params, expectedHost, 0);
+        }
+        if (identitySet != 1) {
+            goto free_certs;
+        }
+    }
     status = X509_verify_cert(storectx);
     if (status == 1) {
         result = true;

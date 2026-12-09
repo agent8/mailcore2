@@ -704,6 +704,11 @@ void IMAPSession::connect(ErrorCode * pError)
             * pError = ErrorTLSNotAvailable;
             goto close;
         }
+        // INFR-2276: validate the upgraded connection before authentication.
+        if (!checkCertificate()) {
+            * pError = ErrorCertificate;
+            goto close;
+        }
         break;
 
         case ConnectionTypeTLS:
