@@ -184,7 +184,7 @@ TEST(testFetchMessage, fetchMessageHeaderByNum) {
     testEdiAccount * account = new testEdiAccount();
     account->email = "edotest13@gmail.com";
     account->passwd = "";
-    account->accessToken = "ya29.a0AfH6SMAr1QbT6UNe8eTc20qphnAIo9eHdvSWEgJMBnhRJL-ClAXC1NfTjrWy6bGwCvOi3STm736gehOO4RS4Z5XnW_lz2Pgpe_1T7WJWsYTXT0_oiA98c1Wrz9ICqE6rgsD1XKZJjFybRLRlpKqIgFTXJJkZGD1ofvo";
+    account->accessToken = "<example_token>";
     account->host = "imap.gmail.com";
     account->isGmail = true;
     std::string fpath = "INBOX";
@@ -197,7 +197,7 @@ protected:
     virtual void SetUp() override {
         account = new testEdiAccount();
         account->email = "edotest1@126.com";
-        account->passwd = "A1234567";
+        account->passwd = "<example_password>";
         account->host = "imap.126.com";
         account->isGmail = false;
     }
