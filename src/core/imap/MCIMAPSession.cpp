@@ -588,11 +588,6 @@ bool IMAPSession::checkCertificate()
 {
     if (!isCheckCertificateEnabled())
         return true;
-#ifdef _MSC_VER
-    if (isOnmail(hostname())) {
-        return true;
-    }
-#endif
     return mailcore::checkCertificate(mImap->imap_stream, hostname());
 }
 

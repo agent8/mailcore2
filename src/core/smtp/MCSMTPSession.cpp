@@ -188,11 +188,6 @@ bool SMTPSession::checkCertificate()
 {
     if (!isCheckCertificateEnabled())
         return true;
-#ifdef _MSC_VER
-    if (isOnmail(hostname())) {
-        return true;
-    }
-#endif
     return mailcore::checkCertificate(mSmtp->stream, hostname());
 }
 
